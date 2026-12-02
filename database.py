@@ -2,8 +2,7 @@
 import sqlite3
 
 def connect_db():
-    conn = sqlite3.connect("students.db")
-    return conn
+    return sqlite3.connect("students.db")
 
 
 def create_table():
@@ -49,7 +48,61 @@ def view_students():
     cursor.execute("SELECT * FROM students")
     records = cursor.fetchall()
 
-    for student in records:
-        print(student)
+    if records:
+        for student in records:
+            print(student)
+    else:
+        print("No students found!")
 
     conn.close()
+
+
+def search_student(roll):
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM students WHERE roll = ?", (roll,)
+    )
+    student = cursor.fetchone()
+
+    print(student if student else "Student not found!")
+    conn.close()
+
+
+def update_student(roll, name, course):
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "UPDATE students SET name = ?, course = ? WHERE roll = ?",
+        (name, course, roll)
+    )
+
+    conn.commit()
+
+    if cursor.rowcount:
+        print("Student updated successfully!")
+    else:
+        print("Student not found!")
+
+    conn.close()
+
+
+def delete_student(roll):
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "DELETE FROM students WHERE roll = ?", (roll,)
+    )
+
+    conn.commit()
+
+    if cursor.rowcount:
+        print("Student deleted successfully!")
+    else:
+        print("Student not found!")
+
+    conn.close()
+
